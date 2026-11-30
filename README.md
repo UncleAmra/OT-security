@@ -23,9 +23,9 @@ Each C++ layer (`Layer_1`–`Layer_3`) has its own `include/`, `src/` and `Makef
 ```
 OT-security/
 ├── common/      Shared headers: 64-register Modbus map, protocol, sockets
-├── Layer_1/     Physics digital twin           (physics_engine)
-├── Layer_2/     Soft PLC — Modbus server        (plc_controller)
-├── Layer_3/     SCADA / HMI + web dashboard     (scada_hmi)
+├── Layer_1/     Physics digital twin         (physics_engine)
+├── Layer_2/     Soft PLC — Modbus server     (plc_controller)
+├── Layer_3/     SCADA / HMI + web dashboard  (scada_hmi)
 ├── Layer_4/     Attack scripts, evidence, pentest report
 ├── docs/        Architecture diagram
 ├── run_all.bat / build_all.*   Run / build all layers
