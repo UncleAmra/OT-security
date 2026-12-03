@@ -124,7 +124,7 @@ From an attacker machine that can reach the PLC (`<PLC_IP>:5020`):
 
 ```bash
 cd Layer_4
-python3 recon.py <PLC_IP> 5020
+python3 recon.py  <PLC_IP> 5020
 python3 attack.py <PLC_IP> esd
 python3 attack.py <PLC_IP> overfire
 python3 attack.py <PLC_IP> breaker
