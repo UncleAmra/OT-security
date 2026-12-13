@@ -7,10 +7,7 @@
 #include <iostream>
 #include "SocketUtils.hpp"
 
-/*
- * Modbus/TCP frame encoding and a small client (FC03 read, FC06/FC16 write).
- * No external dependencies.
- */
+// This is the Modbust tcp encoding. Apparently. Which I copied.
 
 namespace Modbus {
 

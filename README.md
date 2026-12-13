@@ -132,3 +132,38 @@ python3 attack.py <PLC_IP> restore
 ```
 
 `recon.py` reads all 64 registers (no auth); `attack.py` sends unauthenticated Modbus writes. Findings and evidence are in `Layer_4/OT_Security_Pentest_Report.pdf`.
+
+## Roadmap — Phase 2: realistic IT → OT attack path
+
+Phase 1 (above) assumes the attacker is already on the control network. Phase 2 removes that assumption and models a full enterprise-to-plant topology: the attacker starts **outside**, as a black box, and must work inward through the defences — the way a real intrusion happens.
+
+### Zones (Purdue model + IEC 62443)
+
+| Zone | Level | Component | Role |
+|---|---|---|---|
+| Enterprise IT | 4 / 5 | `Layer_5_IT/corporate_gateway.py` | Internet-facing portal — the attacker's black-box entry point |
+| IT/OT DMZ | 3.5 | `DMZ/historian_relay.py` | The only authorized conduit: a read-only historian between IT and OT |
+| OT control | 0–2 | `Layer_1` / `Layer_2` / `Layer_3` | Physics, PLC, HMI (the Phase 1 system) |
+
+Firewalls in `DMZ/firewall/` enforce the zones with `iptables`: the public reaches only the IT portal; IT reaches only the DMZ historian; and the PLC accepts Modbus **only** from the DMZ and the local HMI/physics — never directly from IT.
+
+### Attack model
+
+External attacker → compromise the **IT gateway** (Level 4/5) → pivot through the **DMZ** jump host / historian (Level 3.5) → reach the **OT PLC** (Level 2) → the Phase 1 Modbus attacks. The research question: do the DMZ and firewalls (defence in depth) stop or slow each step, and where are the gaps?
+
+### Run the Phase 2 scaffold
+
+```bash
+# DMZ host (PLC must already be running on 5020):
+python3 DMZ/historian_relay.py <PLC_IP> 5020 8086
+
+# IT host:
+python3 Layer_5_IT/corporate_gateway.py 0.0.0.0 8080
+
+# Apply the zone firewalls (edit the IPs at the top of each script first):
+sudo sh DMZ/firewall/ot.sh      # on the PLC host
+sudo sh DMZ/firewall/dmz.sh     # on the DMZ host
+sudo sh DMZ/firewall/it.sh      # on the IT host
+```
+
+> Phase 2 is a **scaffold**: the zone layout, the IT↔OT conduit, and the firewalls are in place. The specific IT foothold and the DMZ pivot are the subject of the study.

@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\tikzset{
+  every state/.style={draw,thick,minimum size=10mm,inner sep=1pt},
+  every edge/.style={draw,->,>={Stealth[length=2.5mm]},thick},
+  lbl/.style={font=\small,fill=white,inner sep=1pt}
+}
+
+\begin{document}
+
+{\large\textbf{113590030}}
+
+\bigskip
+%=====================================================================
+\section*{5.3}
+
+For a $T$ flip-flop the next state is
+\[
+Q(t+1) = T \oplus Q = TQ' + T'Q .
+\]
+The complement output is the inverse of this:
+\[
+Q'(t+1) = \big(TQ' + T'Q\big)' = (T\oplus Q)' = TQ + T'Q' .
+\]
+Now let $P = Q'$ be the complement output, so $Q = P'$ and $Q' = P$. Substituting:
+\[
+P(t+1) = T\,P' + T'\,P .
+\]
+This has exactly the same form as $Q(t+1) = TQ' + T'Q$. So the complement output obeys the same characteristic equation:
+when $T=0$ it holds its value, and when $T=1$ it toggles.
+
+\begin{center}
+\begin{tabular}{cc|c|c}
+$T$ & $Q$ & $Q(t+1)$ & $Q'(t+1)$\\\hline
+0 & 0 & 0 & 1\\
+0 & 1 & 1 & 0\\
+1 & 0 & 1 & 0\\
+1 & 1 & 0 & 1
+\end{tabular}
+\end{center}
+In the table, $Q'(t+1)$ keeps the present $Q'$ when $T=0$ and flips it when $T=1$, which checks the result.
+
+%=====================================================================
+\section*{5.7}
+
+The full adder takes inputs $x$, $y$ and the flip-flop output $Q$ (used as carry-in):
+\[
+S = x \oplus y \oplus Q, \qquad C = xy + xQ + yQ .
+\]
+Since $C$ drives the $D$ input, $D = C$ and
+\[
+Q(t+1) = xy + xQ + yQ .
+\]
+
+\textbf{state table}
+
+\begin{center}
+\begin{tabular}{c|cc|c|c}
+Present state & \multicolumn{2}{c|}{Inputs} & Next state & Output\\
+$Q$ & $x$ & $y$ & $Q(t+1)$ & $S$\\\hline
+0 & 0 & 0 & 0 & 0\\
+0 & 0 & 1 & 0 & 1\\
+0 & 1 & 0 & 0 & 1\\
+0 & 1 & 1 & 1 & 0\\\hline
+1 & 0 & 0 & 0 & 1\\
+1 & 0 & 1 & 1 & 0\\
+1 & 1 & 0 & 1 & 0\\
+1 & 1 & 1 & 1 & 1
+\end{tabular}
+\end{center}
+
+\textbf{state diagram} (labels are $xy/S$)
+
+\begin{center}
+\begin{tikzpicture}[node distance=5cm]
+  \node[state] (q0) {$0$};
+  \node[state, right=of q0] (q1) {$1$};
+  \path
+    (q0) edge[loop above] node[lbl,above]{00/0,\;01/1,\;10/1} (q0)
+    (q0) edge[bend left=20] node[lbl,above]{11/0} (q1)
+    (q1) edge[loop above] node[lbl,above]{01/0,\;10/0,\;11/1} (q1)
+    (q1) edge[bend left=20] node[lbl,below]{00/1} (q0);
+\end{tikzpicture}
+\end{center}
+
+The circuit is a serial adder: $Q$ stores the carry from one bit-time to the next, and $S$ is the sum bit.
+
+%=====================================================================
+\section*{5.9}
+
+Input equations: $J_A = x'$, $K_A = B'$, $J_B = A$, $K_B = x$.
+
+\textbf{(a)} The JK characteristic equation is $Q(t+1) = JQ' + K'Q$. Substituting:
+\begin{align*}
+A(t+1) &= J_A A' + K_A' A = x'A' + BA,\\
+B(t+1) &= J_B B' + K_B' B = AB' + x'B.
+\end{align*}
+
+\textbf{(b) state table}
+
+\begin{center}
+\begin{tabular}{cc|c|cccc|cc}
+\multicolumn{2}{c|}{Present} & Input & \multicolumn{4}{c|}{Flip-flop inputs} & \multicolumn{2}{c}{Next}\\
+$A$ & $B$ & $x$ & $J_A$ & $K_A$ & $J_B$ & $K_B$ & $A$ & $B$\\\hline
+0 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 0\\
+0 & 0 & 1 & 0 & 1 & 0 & 1 & 0 & 0\\
+0 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 1\\
+0 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 0\\
+1 & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 1\\
+1 & 0 & 1 & 0 & 1 & 1 & 1 & 0 & 1\\
+1 & 1 & 0 & 1 & 0 & 1 & 0 & 1 & 1\\
+1 & 1 & 1 & 0 & 0 & 1 & 1 & 1 & 0
+\end{tabular}
+\end{center}
+
+\textbf{state diagram} (states are $AB$, labels are $x$; there is no output)
+
+\begin{center}
+\begin{tikzpicture}
+  \node[state] (s00) at (0,0)  {00};
+  \node[state] (s01) at (5,0)  {01};
+  \node[state] (s11) at (5,-4) {11};
+  \node[state] (s10) at (0,-4) {10};
+  \path
+    (s00) edge[loop left]  node[lbl,left]{1} (s00)
+    (s00) edge             node[lbl,left]{0} (s10)
+    (s01) edge             node[lbl,above]{1} (s00)
+    (s01) edge             node[lbl,right]{0} (s11)
+    (s10) edge             node[lbl]{0,\,1} (s01)
+    (s11) edge[loop right] node[lbl,right]{0} (s11)
+    (s11) edge             node[lbl,below]{1} (s10);
+\end{tikzpicture}
+\end{center}
+
+%=====================================================================
+\section*{5.12}
+
+\textbf{(a) state diagram of the original table} (labels are $x/\text{output}$)
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+  \node[state] (a) at (0,0)   {$a$};
+  \node[state] (b) at (3.5,0) {$b$};
+  \node[state] (c) at (7,0)   {$c$};
+  \node[state] (e) at (10.5,0){$e$};
+  \node[state] (f) at (0,-4)  {$f$};
+  \node[state] (d) at (3.5,-4){$d$};
+  \node[state] (g) at (7,-4)  {$g$};
+  \node[state] (h) at (10.5,-4){$h$};
+  \path
+    (a) edge node[lbl,above]{1/0} (b)
+    (a) edge node[lbl,left]{0/0} (f)
+    (b) edge[bend left=15] node[lbl,above]{1/0} (c)
+    (b) edge node[lbl,pos=0.3]{0/0} (d)
+    (c) edge[bend left=15] node[lbl,above]{1/0} (e)
+    (c) edge[bend right=10] node[lbl,pos=0.25]{0/0} (f)
+    (e) edge[bend left=15] node[lbl,below]{1/0} (c)
+    (e) edge[bend right=25] node[lbl,pos=0.2]{0/0} (d)
+    (d) edge node[lbl,pos=0.3]{1/0} (a)
+    (d) edge node[lbl,below]{0/1} (g)
+    (f) edge[loop below] node[lbl,below]{0/1} (f)
+    (f) edge node[lbl,pos=0.7]{1/1} (b)
+    (g) edge[loop below] node[lbl,below]{0/0} (g)
+    (g) edge[bend left=15] node[lbl,above]{1/1} (h)
+    (h) edge[bend left=15] node[lbl,below]{0/1} (g);
+  \draw[->,>={Stealth[length=2.5mm]},thick,rounded corners=8pt]
+    (h.south) -- (10.5,-6.4) -- node[lbl,below]{1/0} (-1.6,-6.4) -- (-1.6,0) -- (a.west);
+\end{tikzpicture}
+\end{center}
+(The long arrow from $h$ goes under the diagram and ends at $a$.)
+
+\textbf{(b) state reduction}
+
+Two states are equivalent if they have the same outputs and go to the same (or equivalent) next states for every input.
+
+\emph{Step 1.} Rows $b$ and $e$ are identical (next $d,c$; output $0,0$), so $e \equiv b$.
+Rows $d$ and $h$ are identical (next $g,a$; output $1,0$), so $h \equiv d$.
+Remove $e$ and $h$, replacing every $e$ with $b$ and every $h$ with $d$:
+
+\begin{center}
+\begin{tabular}{c|cc|cc}
+Present & \multicolumn{2}{c|}{Next state} & \multicolumn{2}{c}{Output}\\
+state & $x=0$ & $x=1$ & $x=0$ & $x=1$\\\hline
+$a$ & $f$ & $b$ & 0 & 0\\
+$b$ & $d$ & $c$ & 0 & 0\\
+$c$ & $f$ & $b$ & 0 & 0\\
+$d$ & $g$ & $a$ & 1 & 0\\
+$f$ & $f$ & $b$ & 1 & 1\\
+$g$ & $g$ & $d$ & 0 & 1
+\end{tabular}
+\end{center}
+
+\emph{Step 2.} Now rows $a$ and $c$ are identical (next $f,b$; output $0,0$), so $c \equiv a$.
+Remove $c$ and replace it with $a$ (row $b$ becomes $d, a$).
+
+\emph{Step 3.} Check what is left. Grouped by output: $\{a,b\}$ have $00$, $d$ has $10$, $f$ has $11$, $g$ has $01$.
+$a$ and $b$ go to $f$ and $d$ when $x=0$, and $f$, $d$ have different outputs, so $a \not\equiv b$. No more reductions are possible.
+
+\textbf{reduced state table}
+
+\begin{center}
+\begin{tabular}{c|cc|cc}
+Present & \multicolumn{2}{c|}{Next state} & \multicolumn{2}{c}{Output}\\
+state & $x=0$ & $x=1$ & $x=0$ & $x=1$\\\hline
+$a$ & $f$ & $b$ & 0 & 0\\
+$b$ & $d$ & $a$ & 0 & 0\\
+$d$ & $g$ & $a$ & 1 & 0\\
+$f$ & $f$ & $b$ & 1 & 1\\
+$g$ & $g$ & $d$ & 0 & 1
+\end{tabular}
+\end{center}
+Eight states reduce to five ($e\to b$, $h\to d$, $c\to a$).
+
+\textbf{(c) state diagram of the reduced table}
+
+\begin{center}
+\begin{tikzpicture}
+  \node[state] (a) at (0,0)    {$a$};
+  \node[state] (b) at (4,0)    {$b$};
+  \node[state] (f) at (0,-4)   {$f$};
+  \node[state] (d) at (4,-4)   {$d$};
+  \node[state] (g) at (8,-4)   {$g$};
+  \path
+    (a) edge[bend left=15] node[lbl,above]{1/0} (b)
+    (b) edge[bend left=15] node[lbl,below]{1/0} (a)
+    (a) edge node[lbl,left]{0/0} (f)
+    (b) edge node[lbl,right]{0/0} (d)
+    (d) edge node[lbl,pos=0.35]{1/0} (a)
+    (d) edge[bend left=15] node[lbl,above]{0/1} (g)
+    (g) edge[bend left=15] node[lbl,below]{1/1} (d)
+    (g) edge[loop right] node[lbl,right]{0/0} (g)
+    (f) edge[loop left] node[lbl,left]{0/1} (f)
+    (f) edge node[lbl,pos=0.65]{1/1} (b);
+\end{tikzpicture}
+\end{center}
+
+%=====================================================================
+\section*{5.18}
+
+Two JK flip-flops $A,B$ and inputs $E,F$:
+\begin{itemize}
+\item $E=0$: stay in the same state.
+\item $E=1, F=1$: $00\to01\to11\to10\to00$ (repeats).
+\item $E=1, F=0$: $00\to10\to11\to01\to00$ (repeats).
+\end{itemize}
+
+\textbf{state diagram} (states are $AB$, labels are $EF$)
+
+\begin{center}
+\begin{tikzpicture}
+  \node[state] (s00) at (0,0)  {00};
+  \node[state] (s01) at (5,0)  {01};
+  \node[state] (s11) at (5,-4) {11};
+  \node[state] (s10) at (0,-4) {10};
+  \path
+    (s00) edge[bend left=15] node[lbl,above]{11} (s01)
+    (s01) edge[bend left=15] node[lbl,right]{11} (s11)
+    (s11) edge[bend left=15] node[lbl,below]{11} (s10)
+    (s10) edge[bend left=15] node[lbl,left]{11} (s00)
+    (s00) edge[bend left=15] node[lbl,right]{10} (s10)
+    (s10) edge[bend left=15] node[lbl,above]{10} (s11)
+    (s11) edge[bend left=15] node[lbl,left]{10} (s01)
+    (s01) edge[bend left=15] node[lbl,below]{10} (s00)
+    (s00) edge[loop left]  node[lbl,left]{0X} (s00)
+    (s01) edge[loop right] node[lbl,right]{0X} (s01)
+    (s11) edge[loop right] node[lbl,right]{0X} (s11)
+    (s10) edge[loop left]  node[lbl,left]{0X} (s10);
+\end{tikzpicture}
+\end{center}
+
+\textbf{JK excitation table:}
+$0\to0$: $J{=}0,K{=}X$; \;
+$0\to1$: $J{=}1,K{=}X$; \;
+$1\to0$: $J{=}X,K{=}1$; \;
+$1\to1$: $J{=}X,K{=}0$.
+
+\textbf{state / excitation table}
+
+\begin{center}
+\begin{tabular}{cc|cc|cc|cccc}
+\multicolumn{2}{c|}{Present} & \multicolumn{2}{c|}{Inputs} & \multicolumn{2}{c|}{Next} & \multicolumn{4}{c}{Flip-flop inputs}\\
+$A$ & $B$ & $E$ & $F$ & $A$ & $B$ & $J_A$ & $K_A$ & $J_B$ & $K_B$\\\hline
+0&0&0&0 & 0&0 & 0&X & 0&X\\
+0&0&0&1 & 0&0 & 0&X & 0&X\\
+0&0&1&0 & 1&0 & 1&X & 0&X\\
+0&0&1&1 & 0&1 & 0&X & 1&X\\\hline
+0&1&0&0 & 0&1 & 0&X & X&0\\
+0&1&0&1 & 0&1 & 0&X & X&0\\
+0&1&1&0 & 0&0 & 0&X & X&1\\
+0&1&1&1 & 1&1 & 1&X & X&0\\\hline
+1&0&0&0 & 1&0 & X&0 & 0&X\\
+1&0&0&1 & 1&0 & X&0 & 0&X\\
+1&0&1&0 & 1&1 & X&0 & 1&X\\
+1&0&1&1 & 0&0 & X&1 & 0&X\\\hline
+1&1&0&0 & 1&1 & X&0 & X&0\\
+1&1&0&1 & 1&1 & X&0 & X&0\\
+1&1&1&0 & 0&1 & X&1 & X&0\\
+1&1&1&1 & 1&0 & X&0 & X&1
+\end{tabular}
+\end{center}
+
+\textbf{simplified input equations} (from the K-maps, using the X entries as don't-cares)
+
+Every 1 needs $E=1$, so $E$ is a factor of each equation.
+\begin{itemize}
+\item $J_A = 1$ for $(B,F) = (0,0)$ or $(1,1)$:\quad $J_A = E(BF + B'F') = E\,(B \odot F)$
+\item $K_A = 1$ for $(B,F) = (0,1)$ or $(1,0)$:\quad $K_A = E(B'F + BF') = E\,(B \oplus F)$
+\item $J_B = 1$ for $(A,F) = (0,1)$ or $(1,0)$:\quad $J_B = E(A'F + AF') = E\,(A \oplus F)$
+\item $K_B = 1$ for $(A,F) = (0,0)$ or $(1,1)$:\quad $K_B = E(AF + A'F') = E\,(A \odot F)$
+\end{itemize}
+
+\textbf{check:} take $AB=01$, $EF=11$. Then $J_A = 1\cdot(1\odot1) = 1$ and $K_A = 0$, so $A$ sets to 1. Also $J_B = 1\cdot(0\oplus1)=1$ and $K_B = 1\cdot(0\odot1) = 0$, so $B$ stays 1. Next state $11$, which is correct.
+
+\textbf{logic diagram:} the circuit needs two XOR gates, $B\oplus F$ and $A\oplus F$, and two XNOR gates, $B\odot F$ and $A\odot F$. Each of the four gate outputs is ANDed with $E$ and then fed to $J_A$, $K_A$, $J_B$, $K_B$ respectively. Both flip-flops share the same clock.
+
+\end{document}
